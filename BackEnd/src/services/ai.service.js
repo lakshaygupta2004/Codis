@@ -1,8 +1,16 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GEMINI_KEY);
-const model = genAI.getGenerativeModel({
-    model: "gemini-2.0-flash",
+function createModel() {
+    const key = process.env.GOOGLE_GEMINI_KEY;
+    const modelName = process.env.GOOGLE_GEMINI_MODEL;
+    if (!key || !modelName) {
+        const error = new Error("AI not configured");
+        error.code = "AI_NOT_CONFIGURED";
+        throw error;
+    }
+    const genAI = new GoogleGenerativeAI(key);
+    return genAI.getGenerativeModel({
+    model: modelName,
     systemInstruction: `
                 Here’s a solid system instruction for your AI code reviewer:
 
@@ -77,13 +85,11 @@ const model = genAI.getGenerativeModel({
 
                 Would you like any adjustments based on your specific needs? 🚀 
     `
-});
-
+    });
+}
 
 async function generateContent(prompt) {
-    const result = await model.generateContent(prompt);
-
-    console.log(result.response.text())
+    const result = await createModel().generateContent(prompt);
 
     return result.response.text();
 
