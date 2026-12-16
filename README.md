@@ -101,3 +101,6 @@ Sheryians Coding School (if part of your journey)
 
 ### 💡 Author
 Built with 💙 by Lakshay Gupta
+### Backend deployment configuration
+
+Set `GOOGLE_GEMINI_KEY` and `GOOGLE_GEMINI_MODEL` to a key and model enabled for your Google project. The server uses the hosting platform's `PORT` (3000 locally). Set `VITE_API_URL` on the frontend if using a different backend than the existing Render service. Run `npm test` in BackEnd to verify validation and provider failure handling without making live Gemini calls.

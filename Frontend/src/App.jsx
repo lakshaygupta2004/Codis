@@ -9,20 +9,31 @@ import axios from 'axios'
 import './App.css'
 
 function App() {
-  const [ count, setCount ] = useState(0)
   const [ code, setCode ] = useState(` function sum() {
   return 1 + 1
 }`)
 
   const [ review, setReview ] = useState(``)
+  const [ loading, setLoading ] = useState(false)
+  const [ error, setError ] = useState("")
 
   useEffect(() => {
     prism.highlightAll()
   }, [])
 
   async function reviewCode() {
-    const response = await axios.post('https://codis.onrender.com/ai/get-review', { code })
-    setReview(response.data)
+    if (loading || !code.trim()) return
+    setLoading(true)
+    setError("")
+    try {
+      const url = (import.meta.env.VITE_API_URL || "https://codis.onrender.com").replace(/\/$/, "")
+      const response = await axios.post(url + "/ai/get-review", { code }, { timeout: 30000 })
+      setReview(response.data)
+    } catch {
+      setError("Unable to review your code. Please try again later.")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -45,11 +56,11 @@ function App() {
               }}
             />
           </div>
-          <div
-            onClick={reviewCode}
-            className="review">Review</div>
+          <button type="button" onClick={reviewCode} disabled={loading || !code.trim()}
+            className="review">{loading ? "Reviewing…" : "Review"}</button>
         </div>
         <div className="right">
+          {error && <p role="alert">{error}</p>}
           <Markdown
 
             rehypePlugins={[ rehypeHighlight ]}
